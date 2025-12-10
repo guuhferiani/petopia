@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Petopia Premium | Tudo para seu Pet</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">
+      <i class="fa-solid fa-paw"></i> Petopia
+    </div>
+    <div class="search-bar">
+      <i class="fa-solid fa-search" style="color: #999;"></i>
+      <input type="text" placeholder="Buscar ração, brinquedos ou serviços...">
+    </div>
+    <div class="nav-icons">
+      <div class="icon-btn" onclick="clearCart()" title="Esvaziar Carrinho">
+        <i class="fa-solid fa-trash"></i>
+      </div>
+      <div class="icon-btn" onclick="toggleCart()">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span class="badge" id="cart-count">0</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>O Paraíso que seu Pet Merece</h1>
+      <p>Serviços veterinários de elite e produtos premium em um só lugar.</p>
+      <br>
+      <button class="btn-cta" onclick="switchTab('booking')">Agendar Agora</button>
+    </div>
+  </section>
+
+  <div class="main-controls">
+    <button class="tab-btn active" onclick="switchTab('shop')">
+      <i class="fa-solid fa-bag-shopping"></i> Loja Online
+    </button>
+    <button class="tab-btn" onclick="switchTab('booking')">
+      <i class="fa-solid fa-calendar-check"></i> Agendamento & Serviços
+    </button>
+  </div>
+
+  <div class="container">
+    <div id="shop-area" class="products-grid active"></div>
+
+    <div id="booking-area" class="booking-section">
+      <h2 style="margin-bottom: 20px; color: var(--dark);">Agende um Serviço</h2>
+      <p style="margin-bottom: 30px; color: #666;">Selecione o serviço e preencha os dados. Nossa equipe confirmará via
+        WhatsApp.</p>
+
+      <form id="booking-form" onsubmit="handleBooking(event)">
+        <label>Escolha o Serviço:</label>
+        <div class="service-select">
+          <div class="service-option" onclick="selectService(this, 'Banho e Tosa')">
+            <i class="fa-solid fa-soap"></i>
+            <h4>Banho & Tosa</h4>
+            <p>R$ 60,00</p>
+          </div>
+          <div class="service-option" onclick="selectService(this, 'Consulta Vet')">
+            <i class="fa-solid fa-user-doctor"></i>
+            <h4>Veterinário</h4>
+            <p>R$ 150,00</p>
+          </div>
+          <div class="service-option" onclick="selectService(this, 'Hotel')">
+            <i class="fa-solid fa-house"></i>
+            <h4>Hotelzinho</h4>
+            <p>R$ 90,00/dia</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Nome do Tutor</label>
+            <input type="text" placeholder="Seu nome completo" required>
+          </div>
+          <div class="form-group">
+            <label>Nome do Pet</label>
+            <input type="text" placeholder="Nome do animal" required>
+          </div>
+          <div class="form-group">
+            <label>Data Preferida</label>
+            <input type="date" required>
+          </div>
+          <div class="form-group">
+            <label>Horário</label>
+            <select>
+              <option>09:00</option>
+              <option>10:00</option>
+              <option>14:00</option>
+              <option>16:00</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label>Observações (Alergias, comportamento, etc)</label>
+            <textarea rows="3"></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn-cta" style="width: 100%; margin-top: 20px;">Confirmar Agendamento</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="product-modal" class="modal-overlay" onclick="closeModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <span class="modal-close" onclick="closeModal(event, true)">&times;</span>
+      <div class="modal-img-col">
+        <img id="m-img" src="" alt="Produto">
+      </div>
+      <div class="modal-info-col">
+        <div class="modal-rating">
+          <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
+            class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+          <span style="color:#999; font-size:0.8rem">(Avaliações)</span>
+        </div>
+        <h2 id="m-title" style="margin-bottom:10px;">Nome do Produto</h2>
+        <h3 id="m-price" style="color:var(--primary); font-size:1.5rem;">R$ 0,00</h3>
+        <p id="m-desc" class="modal-desc">Descrição aqui.</p>
+
+        <button class="btn-cta" style="width:100%; margin-top:20px;" onclick="addToCartFromModal()">
+          ADICIONAR AO CARRINHO
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <i class="fa-solid fa-check-circle"></i>
+    <span id="toast-message">Operação realizada com sucesso!</span>
+  </div>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>Petopia Premium</h3>
+        <p>Rua dos Ovinos, 123 - Jardins</p>
+        <p>São Paulo - SP</p>
+      </div>
+      <div class="footer-col">
+        <h3>Links Rápidos</h3>
+        <ul>
+          <li>Sobre Nós</li>
+          <li>Política de Privacidade</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Horário</h3>
+        <ul>
+          <li>Seg - Sex: 08h às 20h</li>
+          <li>Sáb: 09h às 18h</li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Carrinho -->
+  <div class="cart-overlay" id="cart-overlay" onclick="toggleCartSidebar()"></div>
+  <div class="cart-sidebar" id="cart-sidebar">
+    <div class="cart-header">
+      <h2>Seu Carrinho</h2>
+      <span class="close-cart" onclick="toggleCartSidebar()">&times;</span>
+    </div>
+
+    <div class="cart-items" id="cart-items-container">
+    </div>
+
+    <div class="cart-footer">
+      <div class="cart-total">
+        <span>Total:</span>
+        <span id="cart-total-value">R$ 0,00</span>
+      </div>
+      <button class="btn-checkout" onclick="checkout()">Finalizar Compra</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
